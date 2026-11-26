@@ -1,0 +1,1153 @@
+﻿<UserControl x:Class="PresentationsLager.Views.BokningView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#17324D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                    Property="Background"
+                                    Value="#2A4D6C"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border"
+                                    Property="Background"
+                                    Value="#0F2133"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                    Property="Background"
+                                    Value="#CBD5E1"/>
+                                <Setter Property="Foreground" Value="#94A3B8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#17324D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                Property="Background"
+                                Value="#2A4D6C"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                Property="Opacity"
+                                Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Huvudinnehållet kan scrollas, medan faktureringspanelen ligger ovanpå. -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      CanContentScroll="False">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <!-- Rubrik -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Bokningsformulär -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Sök- och betalningsfilter -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Bokningsöversikt -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Betalningsvy -->
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Rubrik -->
+                <TextBlock Text="Bokningsöversikt"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="#17324D"
+                   Margin="0,0,0,15"/>
+
+                <!-- Formulärkort -->
+                <Border Grid.Row="1"
+                        Visibility="Collapsed"
+                IsEnabled="{Binding KanRedigeraVidUnderlag}"
+                Background="White"
+                BorderBrush="#D1D5DB"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="20"
+                Margin="0,0,0,15">
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Välj kund, datum, önskat rum och tillval -->
+                        <StackPanel Grid.Column="0" Margin="0,0,15,0">
+
+                            <TextBlock Text="1. Välj Kund"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               Margin="0,0,0,5"/>
+
+                            <DockPanel IsHitTestVisible="{Binding KanVäljaKund}"
+                               Margin="0,0,0,8">
+                                <Button Content="Sök"
+                                Command="{Binding SökKunderCommand}"
+                                DockPanel.Dock="Right"
+                                Width="60"
+                                Height="26"
+                                Margin="5,0,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                <TextBox Text="{Binding KundSökord, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="4"
+                                 Height="26"/>
+                            </DockPanel>
+
+                            <DataGrid ItemsSource="{Binding Kunder}"
+                              SelectedItem="{Binding ValdKund, Mode=TwoWay}"
+                              IsHitTestVisible="{Binding KanVäljaKund}"
+                              Focusable="{Binding KanVäljaKund}"
+                              Height="110"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Background="#F8FAFC"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kundnr"
+                                                Binding="{Binding Kundnummer}"
+                                                Width="70"/>
+                                    <DataGridTextColumn Header="Namn"
+                                                Binding="{Binding Namn}"
+                                                Width="160"/>
+                                    <DataGridTextColumn Header="Rabatt"
+                                                Binding="{Binding RabattProcent, StringFormat={}{0}%}"
+                                                Width="60"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Välj period och antal gäster -->
+                            <TextBlock Text="2. Välj Period &amp; Antal Gäster"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               Margin="0,15,0,5"/>
+
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="Från datum:" FontSize="11"/>
+                                    <DatePicker SelectedDate="{Binding FranDatum}"
+                                        Width="120"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="Till datum:" FontSize="11"/>
+                                    <DatePicker SelectedDate="{Binding TillDatum}"
+                                        Width="120"/>
+                                </StackPanel>
+
+                                <StackPanel>
+                                    <TextBlock Text="Antal gäster:" FontSize="11"/>
+                                    <TextBox Text="{Binding AntalGäster, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="60"
+                                     Padding="3"
+                                     Height="26"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Text="Kommentar (valfritt):"
+                                   FontSize="11"
+                                   Margin="0,10,0,2"/>
+
+                                <TextBox Text="{Binding Kommentar, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="27"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"/>
+                            </StackPanel>
+
+                            <!-- PB-017: Önskat rum och tillgänglighetskontroll -->
+                            <TextBlock Text="Önskat rum/boende (frivilligt):"
+                               FontSize="11"
+                               Margin="0,10,0,2"/>
+
+                            <DockPanel Margin="0,0,0,5">
+                                <Button Content="Kontrollera"
+                                Command="{Binding KontrolleraÖnskatBoendeCommand}"
+                                DockPanel.Dock="Right"
+                                
+                                Height="26"
+                                Width="90"
+                                Margin="5,0,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                <ComboBox ItemsSource="{Binding AllaBoenden}"
+                                  SelectedItem="{Binding ValtÖnskatBoende}"
+                                  Height="26"
+                                  VerticalContentAlignment="Center">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Enhetskod}"
+                                                   FontWeight="Bold"/>
+                                                <TextBlock Text=" - "/>
+                                                <TextBlock Text="{Binding BoendetypNamn}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </DockPanel>
+
+                            <!-- Statusruta för tillgänglighet -->
+                            <Border Visibility="{Binding VisaStatusRuta, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            CornerRadius="4"
+                            Padding="8"
+                            Margin="0,5,0,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#FEF3C7"/>
+                                        <Setter Property="BorderBrush" Value="#F59E0B"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ArÖnskatBoendeLedigt}"
+                                                 Value="True">
+                                                <Setter Property="Background" Value="#DCFCE7"/>
+                                                <Setter Property="BorderBrush" Value="#22C55E"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <TextBlock Text="{Binding StatusRutaText}"
+                                   FontWeight="SemiBold"
+                                   FontSize="11"
+                                   TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#B45309"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ArÖnskatBoendeLedigt}"
+                                                     Value="True">
+                                                    <Setter Property="Foreground" Value="#15803D"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+
+                            <CheckBox Content="Inkludera Avbeställningsskydd (300 kr)"
+                              IsChecked="{Binding Avbeställningsskydd}"
+                              Margin="0,12,0,0"
+                              FontWeight="SemiBold"/>
+                        </StackPanel>
+
+                        <!-- Välj boende, pris och bekräfta -->
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+
+                            <TextBlock Text="3. Välj ett boende för valda datum"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               Margin="0,0,0,5"/>
+
+                            <DataGrid ItemsSource="{Binding LedigaBoenden}"
+                              SelectedItem="{Binding ValtBoende, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              MinHeight="150"
+                              MaxHeight="220"
+                              Background="White"
+                              GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kod"
+                                                Binding="{Binding Enhetskod}"
+                                                Width="60"/>
+                                    <DataGridTextColumn Header="Boendetyp"
+                                                Binding="{Binding BoendetypNamn}"
+                                                Width="120"/>
+                                    <DataGridTextColumn Header="Bäddar"
+                                                Binding="{Binding AntalBaddar}"
+                                                Width="60"/>
+                                    <DataGridTextColumn Header="Dygnspris"
+                                                Binding="{Binding Dygnspris, StringFormat={}{0:N0} kr}"
+                                                Width="90"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Prisuträkning -->
+                            <Border Background="#EFF6FF"
+                            BorderBrush="#BFDBFE"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10"
+                            Margin="0,10,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding PrisSpecifikation}"
+                                       Foreground="#1E40AF"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"/>
+
+                                    <TextBlock Text="{Binding PrisSkillnadText}"
+                                       Visibility="{Binding ÄrIRedigeringsLäge, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                       FontWeight="Bold"
+                                       FontSize="13"
+                                       Foreground="#D97706"
+                                       Margin="0,4,0,2"/>
+
+                                    <StackPanel Orientation="Horizontal"
+                                        Margin="0,2,0,0">
+                                        <TextBlock Text="Totalbelopp: "
+                                           FontWeight="Bold"
+                                           FontSize="14"
+                                           Foreground="#1E3A8A"/>
+                                        <TextBlock Text="{Binding BeräknatTotalPris, StringFormat={}{0:N0} kr}"
+                                           FontWeight="Bold"
+                                           FontSize="16"
+                                           Foreground="#1E3A8A"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Skapa/spara bokning -->
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{Binding SkapaKnappText}"
+                                Command="{Binding SkapaBokningCommand}"
+                                
+                                Height="34"
+                                Width="190" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                <Button Content="Avbryt"
+                                Command="{Binding AvbrytRedigeringCommand}"
+                                Visibility="{Binding ÄrIRedigeringsLäge, Converter={StaticResource BooleanToVisibilityConverter}}"
+                              
+                                Background="#64748B"
+                                Height="34"
+                                Width="70"
+                                Margin="8,0,0,0"/>
+
+                                <TextBlock Text="{Binding StatusMeddelande}"
+                                   Foreground="#166534"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="180"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Gruppens sökfält, uppdatering och betalningsfilter -->
+                <DockPanel Grid.Row="2" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Content="Uppdatera"
+                            Command="{Binding UppdateraBokningslistaCommand}"
+                            Padding="12,6" Margin="10,0,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                    <ComboBox DockPanel.Dock="Right"
+                              ItemsSource="{Binding BetalningsfilterAlternativ}"
+                              SelectedItem="{Binding ValtBetalningsfilter, Mode=TwoWay}"
+                              Width="200" Margin="10,0,0,0" Padding="5"/>
+                    <TextBox Text="{Binding OversiktSoktext, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Sök bokningsnummer, kund eller boende/tjänst"
+                             Padding="6"/>
+                </DockPanel>
+
+                <!-- Bokningsöversikt och PB-021 Reception -->
+                <Grid Grid.Row="3"
+              IsEnabled="{Binding KanRedigeraVidUnderlag}">
+
+                    <Grid.RowDefinitions>
+                        <!-- Verktygsfält -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- PB-021: Receptionsdel -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bokningslista -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Avstånd -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bokningens poster och knappar -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Statusmeddelanden -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bokningsposter -->
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Befintliga knappar -->
+
+
+                    <!-- PB-021: Reception -->
+                    <Expander Grid.Row="1"
+                      Header="Reception – sök bokning och dagens ankomster/avresor"
+                      Visibility="{Binding KanHanteraReception, Converter={StaticResource BooleanToVisibilityConverter}}"
+                      IsExpanded="True"
+                      Margin="0,0,0,10">
+
+                        <StackPanel Margin="0,10,0,5">
+
+
+                            <TextBlock Text="Dagens planerade ankomster"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               Margin="0,0,0,5"/>
+
+                            <DataGrid ItemsSource="{Binding DagensIncheckningar}"
+                              SelectedItem="{Binding ValdBokningIÖversikt, Mode=TwoWay}"
+                              IsEnabled="{Binding KanValjaBokningspost}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              Height="130"
+                              Background="White"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              Margin="0,0,0,12">
+
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Bokningsnr"
+                                                Binding="{Binding Bokningsnummer}"
+                                                Width="110"/>
+                                    <DataGridTextColumn Header="Kund"
+                                                Binding="{Binding KundNamn}"
+                                                Width="180"/>
+                                    <DataGridTextColumn Header="Boende"
+                                                Binding="{Binding BoendeInfo}"
+                                                Width="180"/>
+                                    <DataGridTextColumn Header="Status"
+                                                Binding="{Binding Status}"
+                                                Width="110"/>
+                                    <DataGridTextColumn Header="In-/utcheckning"
+                                                Binding="{Binding Incheckningsstatus}"
+                                                Width="150"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <TextBlock Text="Dagens planerade avresor"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               Margin="0,0,0,5"/>
+
+                            <DataGrid ItemsSource="{Binding DagensUtcheckningar}"
+                              SelectedItem="{Binding ValdBokningIÖversikt, Mode=TwoWay}"
+                              IsEnabled="{Binding KanValjaBokningspost}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              Height="130"
+                              Background="White"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto">
+
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Bokningsnr"
+                                                Binding="{Binding Bokningsnummer}"
+                                                Width="110"/>
+                                    <DataGridTextColumn Header="Kund"
+                                                Binding="{Binding KundNamn}"
+                                                Width="180"/>
+                                    <DataGridTextColumn Header="Boende"
+                                                Binding="{Binding BoendeInfo}"
+                                                Width="180"/>
+                                    <DataGridTextColumn Header="Status"
+                                                Binding="{Binding Status}"
+                                                Width="110"/>
+                                    <DataGridTextColumn Header="In-/utcheckning"
+                                                Binding="{Binding Incheckningsstatus}"
+                                                Width="150"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- PB-021: Registrera faktisk incheckning -->
+                            <StackPanel Margin="0,0,0,12">
+
+                                <CheckBox Content="Jag bekräftar att gästen är på plats"
+                                        IsChecked="{Binding BekraftarGastPaPlats, Mode=TwoWay}"
+                                        Margin="0,0,0,8"/>
+
+                                <Button Content="Checka in vald bokning"
+                                        Command="{Binding CheckaInCommand}"
+                                        HorizontalAlignment="Left"
+                                        Padding="14,8"
+                                        MinHeight="34" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                <Button Content="Checka ut vald bokning – gästen har lämnat"
+                                        Command="{Binding CheckaUtCommand}"
+                                        HorizontalAlignment="Left"
+                                        Padding="14,8"
+                                        Margin="0,8,0,0"
+                                        MinHeight="34"
+                                        Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                <TextBlock Text="{Binding ReceptionMeddelande}"
+                                       Foreground="#17324D"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock Text="Listorna visar planerade datum. Faktisk incheckning registreras med knappen ovan."
+                                       Foreground="#64748B"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0"/>
+
+                            <!-- PB-022: Receptionen förmedlar rumsnumren till städpersonalen. -->
+                            <Expander Grid.Row="3"
+                              Header="Utcheckade rum – väntar på städning"
+                              IsExpanded="False"
+                              Margin="0,10,0,10">
+
+                                <StackPanel Margin="0,8,0,0">
+
+                                    <Button Content="Markera valt rum som städat"
+                                        Command="{Binding MarkeraStadatCommand}"
+                                        HorizontalAlignment="Left"
+                                        Padding="12,6"
+                                        Margin="0,0,0,8"
+                                        Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                    <Button Content="Uppdatera"
+                                        Command="{Binding UppdateraUtcheckadeRumCommand}"
+                                        HorizontalAlignment="Left"
+                                        Padding="12,6"
+                                        Margin="0,0,0,8"
+                                        Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                    <TextBlock Text="{Binding UtcheckadeRumMeddelande}"
+                                       TextWrapping="Wrap"
+                                       Foreground="#64748B"
+                                       Margin="0,0,0,8"/>
+
+                                    <DataGrid ItemsSource="{Binding UtcheckadeRum}"
+                                        SelectedItem="{Binding ValtUtcheckatRum, Mode=TwoWay}"
+                                        SelectionMode="Single"
+                                        SelectionUnit="FullRow"
+                                        Height="180"
+                                        AutoGenerateColumns="False"
+                                        IsReadOnly="True"
+                                        CanUserAddRows="False"
+                                        CanUserDeleteRows="False"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                                        <DataGrid.Columns>
+
+                                            <DataGridTextColumn Header="Rum"
+                                                Binding="{Binding Rumsnummer}"
+                                                Width="180"/>
+
+                                            <DataGridTextColumn Header="Utcheckad"
+                                                Binding="{Binding UtcheckadDatumTid, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                                Width="200"/>
+
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </Expander>
+
+
+
+                    <!-- Befintlig bokningslista -->
+                    <StackPanel Grid.Row="2">
+
+                        <TextBlock Text="Sök bokning"
+                           FontWeight="Bold"
+                           Foreground="#17324D"
+                           Margin="0,0,0,5"/>
+
+                        <TextBox Text="{Binding OversiktSoktext, UpdateSourceTrigger=PropertyChanged}"
+                           ToolTip="Sök på bokningsnummer, kundnamn eller boende/tjänst"
+                           Height="32"
+                           Padding="6"
+                           Margin="0,0,0,8"/>
+
+                        <DataGrid ItemsSource="{Binding FiltreradeBokningar}"
+                      Height="220"
+                      SelectedItem="{Binding ValdBokningIÖversikt, Mode=TwoWay}"
+                      IsEnabled="{Binding KanValjaBokningspost}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserResizeColumns="True"
+                      MinColumnWidth="60"
+                      Background="White"
+                      GridLinesVisibility="Horizontal"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Bokningsnr"
+                                        Binding="{Binding Bokningsnummer}"
+                                        Width="100"/>
+                                <DataGridTextColumn Header="Kund"
+                                        Binding="{Binding KundNamn}"
+                                        Width="180"/>
+                                <DataGridTextColumn Header="Boende / tjänst"
+                                        Binding="{Binding BoendeInfo}"
+                                        Width="180"/>
+                                <DataGridTextColumn Header="Ankomst"
+                                        Binding="{Binding FranDatum, StringFormat={}{0:yyyy-MM-dd}}"
+                                        Width="110"/>
+                                <DataGridTextColumn Header="Avresa"
+                                        Binding="{Binding TillDatum, StringFormat={}{0:yyyy-MM-dd}}"
+                                        Width="110"/>
+                                <DataGridTextColumn Header="Totalbelopp"
+                                        Binding="{Binding Totalbelopp, StringFormat={}{0:N2} kr}"
+                                        Width="120"/>
+                                <DataGridTextColumn Header="Status"
+                                        Binding="{Binding Status}"
+                                        Width="110"/>
+                                <DataGridTextColumn Header="Kommentar"
+                                        Binding="{Binding Kommentar}"
+                                        Width="180"/>
+                                <DataGridTextColumn Header="Betalstatus"
+                                        Binding="{Binding Betalstatus}"
+                                        Width="150"/>
+                                <DataGridTextColumn Header="Kvar att betala"
+                                        Binding="{Binding KvarAttBetala, StringFormat={}{0:N2} kr}"
+                                        Width="120"/>
+                                <DataGridTextColumn Header="In-/utcheckning"
+                                        Binding="{Binding Incheckningsstatus}"
+                                        Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+
+
+                    <!-- Bokningens poster -->
+                    <StackPanel Grid.Row="4" Margin="0,8,0,6">
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,8"
+                                   Visibility="{Binding KanVisaBokningsatgarder, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel Margin="0,0,0,8"
+                                IsEnabled="{Binding KanValjaBokningspost}">
+
+                                <TextBlock Text="Bokningsöversikt"
+                                   FontWeight="Bold"
+                                   Foreground="#17324D"
+                                   Margin="0,0,0,8"/>
+
+                                <CheckBox IsChecked="{Binding BekraftarHelavbokning, Mode=TwoWay}"
+                          Visibility="{Binding KanHanteraBoendebokningar, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Margin="0,0,0,8">
+                                    <TextBlock TextWrapping="Wrap">
+                                        <Run Text="Jag bekräftar att alla tjänster i bokning "/>
+                                        <Run Text="{Binding ValdBokningIÖversikt.Bokningsnummer, Mode=OneWay}"
+                                             FontWeight="Bold"/>
+                                        <Run Text=" ska avbokas."/>
+                                    </TextBlock>
+                                </CheckBox>
+
+                                <WrapPanel>
+                                    <Button Content="Visa faktureringsunderlag"
+                                            Command="{Binding VisaFaktureringsunderlagCommand}"
+                            Visibility="{Binding KanLasaFaktureringsunderlag, Converter={StaticResource BooleanToVisibilityConverter}}"
+            
+                                            MinHeight="30"
+                                            Margin="0,0,8,6" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                    <Button Content="Ändra Boendepost"
+                                            Command="{Binding LaddaBokningFörOmbokningCommand}"
+                            Visibility="{Binding KanHanteraBoendebokningar, Converter={StaticResource BooleanToVisibilityConverter}}"
+            
+                                            Height="30"
+                                            Width="130"
+                                            Margin="0,0,8,6" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                    <Button Content="Skicka bekräftelse igen"
+                                            Command="{Binding SkickaOmBekraftelseCommand}"
+                            Visibility="{Binding KanHanteraBekraftelser, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Height="30"
+                                            Margin="0,0,8,6"/>
+
+
+                                    <Button Content="Avboka hela bokningen"
+                                            Command="{Binding AvbokaCommand}"
+                            Visibility="{Binding KanHanteraBoendebokningar, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            IsEnabled="{Binding BekraftarHelavbokning}"
+           
+                                            Height="30"
+                                            Width="190"
+                                            Margin="0,0,0,6" Style="{StaticResource DangerButtonStyle}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </DockPanel>
+
+
+                        <TextBlock Text="Bokningens poster"
+                           FontWeight="Bold"
+                           Foreground="#17324D"/>
+
+                        <TextBlock Text="{Binding ValdBokningIÖversikt.Bokningsnummer}"
+                           Margin="0,3,0,0"/>
+
+                        <TextBlock Text="{Binding ValdBokningIÖversikt.KundNamn}"
+                           TextWrapping="Wrap"/>
+
+                        <TextBlock Text="{Binding ValdBokningspost.Beskrivning}"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           Margin="0,8,0,5"/>
+
+                        <CheckBox IsChecked="{Binding BekraftarAvbokning, Mode=TwoWay}"
+                          Visibility="{Binding KanHanteraPostavbokning, Converter={StaticResource BooleanToVisibilityConverter}}"
+                          IsEnabled="{Binding KanBegaraPostavbokning}"
+                          Margin="0,0,0,8">
+                            <TextBlock Text="Jag bekräftar avbokningen av vald post"
+                               TextWrapping="Wrap"/>
+                        </CheckBox>
+
+                        <WrapPanel>
+                            <Button Content="Ändra utrustningspost"
+                            Command="{Binding AndraUtrustningspostCommand}"
+                            Visibility="{Binding KanHanteraUtrustningsposter, Converter={StaticResource BooleanToVisibilityConverter}}"
+                           
+                            HorizontalAlignment="Left"
+                            Padding="12,6"
+                            MinHeight="30"
+                            Margin="0,0,10,6" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                            <Button Content="Ändra skidskolepost"
+                            Command="{Binding AndraSkidskolepostCommand}"
+                            Visibility="{Binding KanHanteraSkidskoleposter, Converter={StaticResource BooleanToVisibilityConverter}}"
+                           
+                            HorizontalAlignment="Left"
+                            Padding="12,6"
+                            MinHeight="30"
+                            Margin="0,0,10,6" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                            <Button Content="Avboka vald post"
+                            Command="{Binding AvbokaValdPostCommand}"
+                            Visibility="{Binding KanHanteraPostavbokning, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            
+                            HorizontalAlignment="Left"
+                            Padding="12,6"
+                            MinHeight="30"
+                            Margin="0,0,0,6" Style="{StaticResource DangerButtonStyle}"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Status och laddning -->
+                    <StackPanel Grid.Row="5">
+
+                        <ProgressBar IsIndeterminate="True"
+                             Height="3"
+                             Margin="0,0,0,6">
+                            <ProgressBar.Style>
+                                <Style TargetType="ProgressBar">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LaddarBokningsposter}"
+                                             Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AvbokarPost}"
+                                             Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ProgressBar.Style>
+                        </ProgressBar>
+
+                        <TextBlock Text="{Binding BokningsposterMeddelande}"
+                           TextWrapping="Wrap"
+                           Margin="0,4,0,6">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#166534"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HarBokningspostFel}"
+                                             Value="True">
+                                            <Setter Property="Foreground" Value="#B42318"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Befintlig lista över bokningsposter -->
+                    <DataGrid Grid.Row="6"
+                      ItemsSource="{Binding Bokningsposter}"
+                      Height="140"
+                      SelectedItem="{Binding ValdBokningspost, Mode=TwoWay}"
+                      IsEnabled="{Binding KanValjaBokningspost}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserResizeColumns="True"
+                      MinColumnWidth="60"
+                      Background="White"
+                      GridLinesVisibility="Horizontal"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Typ"
+                                        Binding="{Binding Radtyp}"
+                                        Width="120"/>
+                            <DataGridTextColumn Header="Beskrivning"
+                                        Binding="{Binding Beskrivning}"
+                                        Width="320"/>
+                            <DataGridTextColumn Header="Antal"
+                                        Binding="{Binding Antal, StringFormat={}{0:0.##}}"
+                                        Width="75"/>
+                            <DataGridTextColumn Header="Enhetspris"
+                                        Binding="{Binding Enhetspris, StringFormat={}{0:N2} kr}"
+                                        Width="110"/>
+                            <DataGridTextColumn Header="Rabatt"
+                                        Binding="{Binding RabattBelopp, StringFormat={}{0:N2} kr}"
+                                        Width="100"/>
+                            <DataGridTextColumn Header="Radbelopp"
+                                        Binding="{Binding Belopp, StringFormat={}{0:N2} kr}"
+                                        Width="120"/>
+                            <DataGridTextColumn Header="Status"
+                                        Binding="{Binding Status}"
+                                        Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <!-- Gruppens betalningsvy -->
+                <Border Grid.Row="4" Visibility="{Binding KanHanteraBetalningar, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        Background="White" BorderBrush="#D1D5DB"
+                        BorderThickness="1" CornerRadius="8" Padding="16"
+                        Margin="0,16,0,0">
+                    <views:BetalningsView xmlns:views="clr-namespace:PresentationsLager.Views"
+                                         DataContext="{Binding Betalningar}"/>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- PB-034: Läsande förhandsvisning -->
+        <Border Grid.RowSpan="3"
+                Panel.ZIndex="10"
+                Background="White"
+                BorderBrush="#D1D5DB"
+                BorderThickness="1"
+                Padding="16"
+                Visibility="{Binding VisarFaktureringsunderlag, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+            <Grid>
+                <Grid.InputBindings>
+                    <KeyBinding Key="Escape"
+                                Command="{Binding StangFaktureringsunderlagCommand}"/>
+                </Grid.InputBindings>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal"
+                                Margin="12,0,0,0">
+
+                        <Button Content="{Binding SparaUnderlagKnappText}"
+                                Command="{Binding SparaFaktureringsunderlagCommand}"
+                                
+                                Padding="12,6"
+                                Margin="0,0,8,0" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                        <Button Content="Stäng"
+                                Command="{Binding StangFaktureringsunderlagCommand}"
+                                Padding="12,6"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+
+                    <StackPanel>
+                        <ProgressBar Height="4"
+                                     IsIndeterminate="True"
+                                     Margin="0,0,0,8"
+                                     Visibility="{Binding LaddarFaktureringsunderlag, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                        <TextBlock Text="{Binding FaktureringsunderlagFel}"
+                                   Foreground="#B42318"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Text="{Binding FaktureringsunderlagStatus}"
+                                   Foreground="#166534"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,8"/>
+
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Faktureringsunderlag}"
+                                                     Value="{x:Null}">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Bokningsnummer, StringFormat='Bokning: {0}'}"
+                                       FontWeight="Bold"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Bokningsstatus, StringFormat='Status: {0}'}"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.HamtningsdatumUtc, StringFormat='Hämtat (UTC): {0:yyyy-MM-dd HH:mm:ss}'}"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Kundnummer, StringFormat='Kundnummer: {0}'}"
+                                       Margin="0,12,0,0"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Kundnamn}"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Organisationsnummer}"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Adress}"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Postnummer}"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Ort}"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.Epost}"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding FaktureringsunderlagVarning}"
+                                       Foreground="#B42318"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       Margin="0,12,0,8"/>
+
+                            <DataGrid ItemsSource="{Binding Faktureringsunderlag.Rader}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      CanUserDeleteRows="False"
+                                      CanUserResizeColumns="True"
+                                      MinColumnWidth="70"
+                                      Height="260"
+                                      SelectionMode="Single"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Artikelkod"
+                                                        Binding="{Binding Artikelkod}"
+                                                        Width="130"/>
+                                    <DataGridTextColumn Header="Beskrivning"
+                                                        Binding="{Binding Beskrivning}"
+                                                        Width="300"/>
+                                    <DataGridTextColumn Header="Antal"
+                                                        Binding="{Binding Antal, StringFormat={}{0:0.##}}"
+                                                        Width="75"/>
+                                    <DataGridTextColumn Header="Enhetspris inkl. moms"
+                                                        Binding="{Binding EnhetsprisInklusiveMoms, StringFormat={}{0:N2} kr}"
+                                                        Width="155"/>
+                                    <DataGridTextColumn Header="Rabatt %"
+                                                        Binding="{Binding RabattProcent, StringFormat={}{0:0.##} %}"
+                                                        Width="85"/>
+                                    <DataGridTextColumn Header="Rabatt kr"
+                                                        Binding="{Binding RabattBelopp, StringFormat={}{0:N2} kr}"
+                                                        Width="110"/>
+                                    <DataGridTextColumn Header="Belopp exkl. moms"
+                                                        Binding="{Binding BeloppExklusiveMoms, StringFormat={}{0:N2} kr, TargetNullValue='Ej fastställt'}"
+                                                        Width="145"/>
+                                    <DataGridTextColumn Header="Moms %"
+                                                        Binding="{Binding MomsProcent, StringFormat={}{0:0.##} %, TargetNullValue='Ej fastställd'}"
+                                                        Width="110"/>
+                                    <DataGridTextColumn Header="Moms kr"
+                                                        Binding="{Binding MomsBelopp, StringFormat={}{0:N2} kr, TargetNullValue='Ej fastställd'}"
+                                                        Width="110"/>
+                                    <DataGridTextColumn Header="Belopp inkl. moms"
+                                                        Binding="{Binding BeloppInklusiveMoms, StringFormat={}{0:N2} kr}"
+                                                        Width="145"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.RabattTotal, StringFormat='Total rabatt: {0:N2} kr'}"
+                                       Margin="0,12,0,0"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.TotalExklusiveMoms, StringFormat='Totalt exklusive moms: {0:N2} kr', TargetNullValue='Totalt exklusive moms: ej fastställt'}"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.MomsTotal, StringFormat='Varav moms: {0:N2} kr', TargetNullValue='Varav moms: ej fastställd'}"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.TotalInklusiveMoms, StringFormat='Totalt inklusive moms: {0:N2} kr'}"
+                                       FontWeight="Bold"
+                                       FontSize="16"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.SparatTotalbelopp, StringFormat='Betalningsplanens total: {0:N2} kr'}"
+                                       Margin="0,8,0,0"/>
+
+                            <TextBlock Text="{Binding Faktureringsunderlag.DifferensMotSparatTotalbelopp, StringFormat='Differens: {0:N2} kr'}"/>
+
+                            <!-- PB-034: Sparade versioner -->
+                            <Expander Header="Sparade versioner"
+                                      Margin="0,20,0,0">
+
+                                <StackPanel Margin="0,10,0,0">
+
+                                    <Button Content="Hämta sparade versioner"
+                                            Command="{Binding HamtaSparadeUnderlagCommand}"
+                                            HorizontalAlignment="Left"
+                                            Padding="12,6" Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                    <ProgressBar Height="3"
+                                                 IsIndeterminate="True"
+                                                 Margin="0,6,0,0"
+                                                 Visibility="{Binding HamtaSparadeUnderlagCommand.IsRunning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                                    <TextBlock Text="{Binding SparadeUnderlagMeddelande}"
+                                               Foreground="#B42318"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,0,0"/>
+
+                                    <ComboBox ItemsSource="{Binding SparadeUnderlag}"
+                                              SelectedItem="{Binding ValtSparatUnderlag, Mode=TwoWay}"
+                                              DisplayMemberPath="Visningstext"
+                                              MinHeight="30"
+                                              Margin="0,8,0,10"/>
+
+                                    <StackPanel>
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ValtSparatUnderlag}"
+                                                                 Value="{x:Null}">
+                                                        <Setter Property="Visibility"
+                                                                Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+
+                                        <TextBlock Text="{Binding ValtSparatUnderlag.Underlagsnummer}"
+                                                   FontWeight="Bold"/>
+
+                                        <DataGrid ItemsSource="{Binding ValtSparatUnderlag.Rader}"
+                                                  AutoGenerateColumns="False"
+                                                  IsReadOnly="True"
+                                                  CanUserAddRows="False"
+                                                  CanUserDeleteRows="False"
+                                                  CanUserResizeColumns="True"
+                                                  MinColumnWidth="70"
+                                                  Height="220"
+                                                  Margin="0,8,0,10"
+                                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Artikelkod"
+                                                                    Binding="{Binding Artikelkod}"
+                                                                    Width="140"/>
+                                                <DataGridTextColumn Header="Beskrivning"
+                                                                    Binding="{Binding Beskrivning}"
+                                                                    Width="300"/>
+                                                <DataGridTextColumn Header="Antal"
+                                                                    Binding="{Binding Antal, StringFormat={}{0:0.##}}"
+                                                                    Width="75"/>
+                                                <DataGridTextColumn Header="Enhetspris inkl. moms"
+                                                                    Binding="{Binding EnhetsprisInklusiveMoms, StringFormat={}{0:N2} kr}"
+                                                                    Width="155"/>
+                                                <DataGridTextColumn Header="Rabatt %"
+                                                                    Binding="{Binding RabattProcent, StringFormat={}{0:0.##} %}"
+                                                                    Width="85"/>
+                                                <DataGridTextColumn Header="Rabatt kr"
+                                                                    Binding="{Binding RabattBelopp, StringFormat={}{0:N2} kr}"
+                                                                    Width="100"/>
+                                                <DataGridTextColumn Header="Moms %"
+                                                                    Binding="{Binding MomsProcent, StringFormat={}{0:0.##} %}"
+                                                                    Width="85"/>
+                                                <DataGridTextColumn Header="Moms kr"
+                                                                    Binding="{Binding MomsBelopp, StringFormat={}{0:N2} kr}"
+                                                                    Width="110"/>
+                                                <DataGridTextColumn Header="Belopp inkl. moms"
+                                                                    Binding="{Binding BeloppInklusiveMoms, StringFormat={}{0:N2} kr}"
+                                                                    Width="145"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <TextBlock Text="{Binding ValtSparatUnderlag.RabattTotal, StringFormat='Sparad rabatt: {0:N2} kr'}"/>
+
+                                        <TextBlock Text="{Binding ValtSparatUnderlag.TotalExklusiveMoms, StringFormat='Sparat belopp exklusive moms: {0:N2} kr'}"/>
+
+                                        <TextBlock Text="{Binding ValtSparatUnderlag.MomsTotal, StringFormat='Sparad moms: {0:N2} kr'}"/>
+
+                                        <TextBlock Text="{Binding ValtSparatUnderlag.Totalbelopp, StringFormat='Sparat totalbelopp: {0:N2} kr'}"
+                                                   FontWeight="Bold"/>
+
+                                        <TextBlock Text="{Binding ValtSparatUnderlag.DifferensMotRader, StringFormat='Differens mot sparade rader: {0:N2} kr'}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

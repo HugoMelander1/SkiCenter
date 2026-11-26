@@ -1,0 +1,375 @@
+﻿<Window x:Class="PresentationsLager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:PresentationsLager.Views"
+        xmlns:vm="clr-namespace:PresentationsLager.ViewModels"
+        Title="SkiCenter – Personalportal"
+        Height="800"
+        Width="1200"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="AdministrationVisibility"/>
+        <DataTemplate DataType="{x:Type vm:AdministrationViewModel}">
+            <views:AdministrationView/>
+        </DataTemplate>
+
+
+        <!-- Koppling mellan ViewModel och vy -->
+        <DataTemplate DataType="{x:Type vm:KundViewModel}">
+            <views:KundView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:BokningViewModel}">
+            <views:BokningView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:UtrustningViewModel}">
+            <views:UtrustningView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:SkidskoleViewModel}">
+            <views:SkidskolePortalView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:FaktureringViewModel}">
+            <views:FaktureringView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:BekraftelseViewModel}">
+            <views:BekraftelseView/>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BokaBoendeTemplate">
+            <views:BokaBoendeView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:StatistikViewModel}">
+            <views:StatistikView/>
+        </DataTemplate>
+
+        <!-- Gemensam stil för menyknappar -->
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="20,0,0,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#334155"/>
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#0F172A"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="#F1F5F9">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toppmeny -->
+        <Grid Grid.Row="0" Background="#0F172A">
+
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="20,0,0,0">
+
+                <TextBlock Text="SKI-CENTER"
+                           Foreground="#38BDF8"
+                           FontSize="18"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="  |  Personalportal"
+                           Foreground="#CBD5E1"
+                           FontSize="14"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,20,0">
+
+                <TextBlock Text="{Binding InloggadText}"
+                           Foreground="#CBD5E1"
+                           VerticalAlignment="Center"
+                           Margin="0,0,15,0"/>
+
+                <Button Content="Logga ut"
+                        Click="LoggaUt_Click"
+                        Width="85"
+                        Height="28"
+                        Background="#334155"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Meny och sidinnehåll -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Vänstermeny -->
+            <Border Grid.Column="0" Background="#1E293B">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+
+                    <StackPanel Margin="0,10,0,0">
+
+                        <Button Command="{Binding VisaAdministrationCommand}"
+                                Visibility="{Binding KanVisaAdministration, Converter={StaticResource AdministrationVisibility}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Setter Property="Content" Value="Administration"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarAdministration}" Value="True">
+                                            <Setter Property="Background" Value="#2563EB"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Bokningsöversikt -->
+                        <Button Command="{Binding VisaBokningarCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Bokningsöversikt"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarBokningar}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Boka boende -->
+                        <Button Command="{Binding VisaBokaBoendeCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Boka boende"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarBokaBoende}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Kunder -->
+                        <Button Command="{Binding VisaKunderCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Kunder"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarKunder}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Utrustning -->
+                        <Button Command="{Binding VisaUtrustningCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Utrustning"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarUtrustning}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Skidskola -->
+                        <Button Command="{Binding VisaSkidskolaCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Skidskola"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarSkidskola}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Konferens -->
+                        <Button Content="Konferens"
+                                Style="{StaticResource NavButtonStyle}"
+                                IsEnabled="False"/>
+
+                        <!-- Faktureringsunderlag -->
+                        <Button Command="{Binding VisaFaktureringCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Faktureringsunderlag"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarFakturering}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Bekräftelser -->
+                        <Button Command="{Binding VisaBekraftelserCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource NavButtonStyle}">
+
+                                    <Setter Property="Content"
+                                            Value="Bekräftelser"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarBekraftelser}"
+                                                     Value="True">
+                                            <Setter Property="Background"
+                                                    Value="#2563EB"/>
+                                            <Setter Property="Foreground"
+                                                    Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Statistik & Rapporter (PB-040 & PB-041) -->
+                        <Button Command="{Binding VisaStatistikCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Setter Property="Content" Value="Statistik &amp; Rapporter"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VisarStatistik}" Value="True">
+                                            <Setter Property="Background" Value="#2563EB"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Aktuell sida -->
+            <ContentControl Grid.Column="1"
+                            Content="{Binding AktuellVy}">
+
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding VisarBokaBoende}"
+                                         Value="True">
+
+                                <Setter Property="ContentTemplate"
+                                        Value="{StaticResource BokaBoendeTemplate}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+
+            </ContentControl>
+        </Grid>
+    </Grid>
+</Window>

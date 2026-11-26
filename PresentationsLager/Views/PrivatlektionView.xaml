@@ -1,0 +1,482 @@
+﻿<UserControl x:Class="PresentationsLager.Views.PrivatlektionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Margin="20"
+             IsEnabled="{Binding KanHanteraSkidskola, FallbackValue=False}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#17324D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#2A4D6C"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#0F2133"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#CBD5E1"/>
+                                <Setter Property="Foreground"
+                                        Value="#64748B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Privatlektioner"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="#17324D"
+                       Margin="0,0,0,20"/>
+
+            <!-- PB-033: Inmatning för en ny fyratimmarslektion. -->
+            <!-- Vid ändring används samma datum-, pass- och lärarval. -->
+            <StackPanel Grid.Row="1"
+                        IsEnabled="{Binding KanAnvandaFormular}">
+
+                <TextBlock FontSize="16"
+                           FontWeight="Bold"
+                           Margin="0,0,0,12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Boka privatlektion"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AndrarPrivatlektion}"
+                                             Value="True">
+                                    <Setter Property="Text"
+                                            Value="Ändra privatlektion"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Deltagare och bokningsnummer är skrivskyddade vid ändring. -->
+                <TextBlock Text="{Binding AndringsText}"
+                           TextWrapping="Wrap"
+                           Foreground="#1E40AF"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,15"
+                           Visibility="{Binding AndrarPrivatlektion, Converter={StaticResource BoolToVis}}"/>
+
+                <WrapPanel>
+                    <StackPanel Margin="0,0,20,12">
+                        <TextBlock Text="Datum" Margin="0,0,0,4"/>
+                        <DatePicker SelectedDate="{Binding ValtDatum, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Width="150" Height="30"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,12">
+                        <TextBlock Text="Pass" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding PassAlternativ}"
+                                  SelectedItem="{Binding ValtPass, Mode=TwoWay}"
+                                  Width="180" Height="30">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding}" Value="FM">
+                                                        <Setter Property="Text" Value="FM (08:00 - 12:00)"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding}" Value="EM">
+                                                        <Setter Property="Text" Value="EM (13:00 - 17:00)"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,12">
+                        <TextBlock Text="Skidlärare" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding Larare}"
+                                  SelectedItem="{Binding ValdLarare, Mode=TwoWay}"
+                                  DisplayMemberPath="Namn"
+                                  Width="220" Height="30"/>
+                    </StackPanel>
+                </WrapPanel>
+
+                <!-- Nybokningens kund- och personfält döljs vid ändring. -->
+                <StackPanel IsEnabled="{Binding KanValjaKundOchDeltagare}">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AndrarPrivatlektion}"
+                                             Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <!-- Kunden står på bokningen; deltagarna anges separat. -->
+                    <WrapPanel Margin="0,0,0,10">
+                        <TextBlock Text="Sök kund:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,8"/>
+
+                        <TextBox Text="{Binding KundSokord, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="250" Height="30"
+                                 Padding="4" Margin="0,0,10,8"
+                                 ToolTip="Namn, kundnummer eller telefonnummer">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter"
+                                            Command="{Binding SokKunderCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <Button Content="Sök kund"
+                                Command="{Binding SokKunderCommand}"
+                                Height="30" Padding="12,5"
+                                Margin="0,0,0,8"/>
+                    </WrapPanel>
+
+                    <DataGrid ItemsSource="{Binding Kunder}"
+                              SelectedItem="{Binding ValdKund, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserResizeColumns="True"
+                              MinColumnWidth="60"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              MinHeight="100" MaxHeight="180"
+                              Background="White"
+                              GridLinesVisibility="Horizontal"
+                              Margin="0,0,0,10">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Kundnummer"
+                                                Binding="{Binding Kundnummer}" Width="120"/>
+                            <DataGridTextColumn Header="Namn / företag"
+                                                Binding="{Binding NamnEllerForetagsnamn}" Width="220"/>
+                            <DataGridTextColumn Header="Typ"
+                                                Binding="{Binding Kundtyp}" Width="120"/>
+                            <DataGridTextColumn Header="Telefon"
+                                                Binding="{Binding Telefonnummer}" Width="140"/>
+                            <DataGridTextColumn Header="E-post"
+                                                Binding="{Binding Epost}" Width="220"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <WrapPanel Margin="0,0,0,15">
+                        <TextBlock Text="Vald kund:" Margin="0,0,5,0"/>
+                        <TextBlock Text="{Binding ValdKund.Kundnummer}"
+                                   FontWeight="Bold" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding ValdKund.NamnEllerForetagsnamn}"
+                                   TextWrapping="Wrap"/>
+                    </WrapPanel>
+
+                    <!-- PB-013: Privatlektionen kan läggas på kundens befintliga bokning. -->
+                    <StackPanel Margin="0,0,0,15">
+                        <TextBlock Text="Bokning"
+                                   FontWeight="Bold" Margin="0,0,0,6"/>
+
+                        <CheckBox Content="Skapa en ny bokning"
+                                  IsChecked="{Binding Bokningsval.SkapaNyBokning, Mode=TwoWay}"
+                                  Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Befintlig bokning"
+                                   Margin="0,0,0,4"/>
+
+                        <ComboBox ItemsSource="{Binding Bokningsval.Bokningar}"
+                                  SelectedItem="{Binding Bokningsval.ValdBokning, Mode=TwoWay}"
+                                  DisplayMemberPath="Visningstext"
+                                  IsEnabled="{Binding Bokningsval.KanValjaBefintligBokning}"
+                                  HorizontalAlignment="Left"
+                                  Width="550" MinHeight="30"
+                                  Margin="0,0,0,6"/>
+
+                        <ProgressBar IsIndeterminate="True"
+                                     Height="3" Margin="0,0,0,6"
+                                     Visibility="{Binding Bokningsval.Laddar, Converter={StaticResource BoolToVis}}"/>
+
+                        <TextBlock Text="{Binding Bokningsval.Felmeddelande}"
+                                   Foreground="#B42318"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Deltagare 1"
+                               FontWeight="Bold" Margin="0,0,0,8"/>
+
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,20,12">
+                            <TextBlock Text="Förnamn" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding Fornamn1, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="100" Width="170"
+                                     Height="30" Padding="4"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,20,12">
+                            <TextBlock Text="Efternamn" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding Efternamn1, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="100" Width="170"
+                                     Height="30" Padding="4"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,20,12">
+                            <TextBlock Text="Födelsedatum (valfritt)"
+                                       Margin="0,0,0,4"/>
+                            <DatePicker SelectedDate="{Binding Fodelsedatum1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        Width="170" Height="30"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <CheckBox Content="Två deltagare"
+                              IsChecked="{Binding TvaDeltagare, Mode=TwoWay}"
+                              Margin="0,0,0,12"/>
+
+                    <!-- Deltagare två skickas endast med när kryssrutan är markerad. -->
+                    <StackPanel Visibility="{Binding TvaDeltagare, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Deltagare 2"
+                                   FontWeight="Bold" Margin="0,0,0,8"/>
+
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,20,12">
+                                <TextBlock Text="Förnamn" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding Fornamn2, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="100" Width="170"
+                                         Height="30" Padding="4"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,20,12">
+                                <TextBlock Text="Efternamn" Margin="0,0,0,4"/>
+                                <TextBox Text="{Binding Efternamn2, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="100" Width="170"
+                                         Height="30" Padding="4"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,20,12">
+                                <TextBlock Text="Födelsedatum (valfritt)"
+                                           Margin="0,0,0,4"/>
+                                <DatePicker SelectedDate="{Binding Fodelsedatum2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="170" Height="30"/>
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <WrapPanel Margin="0,0,0,12">
+                    <TextBlock Text="Antal deltagare:" Margin="0,0,5,0"/>
+                    <TextBlock Text="{Binding AntalDeltagare}" FontWeight="Bold"/>
+                </WrapPanel>
+
+                <WrapPanel>
+                    <Button Content="{Binding BokaKnappText}"
+                            Command="{Binding BokaPrivatlektionCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            MinWidth="180" Height="32"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,10,8"/>
+
+                    <Button Content="Avbryt ändring"
+                            Command="{Binding AvbrytAndringCommand}"
+                            Height="32" Padding="12,6"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding AndrarPrivatlektion, Converter={StaticResource BoolToVis}}"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Resultat och röda felmeddelanden visas utanför det spärrade formuläret. -->
+            <StackPanel Grid.Row="2" Margin="0,12,0,20">
+                <ProgressBar IsIndeterminate="True"
+                             Height="3" Margin="0,0,0,8"
+                             Visibility="{Binding Arbetar, Converter={StaticResource BoolToVis}}"/>
+
+                <TextBlock Text="{Binding StatusMeddelande}"
+                           TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#374151"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HarFel}" Value="True">
+                                    <Setter Property="Foreground" Value="#B42318"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Margin="0,0,0,10">
+                <Separator Margin="0,0,0,15"/>
+
+                <WrapPanel>
+                    <TextBlock Text="Bokade privatlektioner"
+                               FontSize="16" FontWeight="Bold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,20,8"/>
+
+                    <CheckBox Content="Alla datum"
+                              IsChecked="{Binding VisaAllaDatum, Mode=TwoWay}"
+                              IsEnabled="{Binding KanAnvandaFormular}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,20,8"/>
+
+                    <Button Content="Uppdatera"
+                            Command="{Binding UppdateraCommand}"
+                            Padding="12,5" Height="30"
+                            Margin="0,0,0,8"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Vanliga startbredder gör att kolumnerna kan ändras manuellt. -->
+            <DataGrid Grid.Row="4"
+                      ItemsSource="{Binding Tillfallen}"
+                      SelectedItem="{Binding ValtTillfalle, Mode=TwoWay}"
+                      IsEnabled="{Binding KanAnvandaFormular}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserResizeColumns="True"
+                      MinColumnWidth="60"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      MinHeight="120" MaxHeight="300"
+                      Background="White"
+                      GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Start"
+                                        Binding="{Binding StartDatumTid, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                        Width="160"/>
+                    <DataGridTextColumn Header="Slut"
+                                        Binding="{Binding SlutDatumTid, StringFormat={}{0:HH:mm}}"
+                                        Width="90"/>
+                    <DataGridTextColumn Header="Pass"
+                                        Binding="{Binding Pass}" Width="70"/>
+                    <DataGridTextColumn Header="Skidlärare"
+                                        Binding="{Binding Lararnamn}" Width="200"/>
+                    <DataGridTextColumn Header="Deltagare"
+                                        Binding="{Binding AntalDeltagare}" Width="100"/>
+                    <DataGridTextColumn Header="Status"
+                                        Binding="{Binding Status}" Width="140"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Läslistan gäller den privatlektion som är markerad i tabellen. -->
+            <StackPanel Grid.Row="5"
+                        Margin="0,25,0,0"
+                        Visibility="{Binding HarValtTillfalle, Converter={StaticResource BoolToVis}}">
+                <WrapPanel Margin="0,0,0,10">
+                    <TextBlock Text="Deltagarlista"
+                               FontSize="18" FontWeight="Bold"
+                               Foreground="#17324D"
+                               VerticalAlignment="Center"
+                               Margin="0,0,20,8"/>
+
+                    <Button Content="Uppdatera lista"
+                            Command="{Binding UppdateraDeltagarlistaCommand}"
+                            Padding="12,5" Height="30"
+                            Margin="0,0,0,8"/>
+                </WrapPanel>
+
+                <TextBlock Text="{Binding ValtTillfalleText}"
+                           TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                <WrapPanel Margin="0,0,0,10">
+                    <TextBlock Text="Tilldelad skidlärare:" Margin="0,0,5,0"/>
+                    <TextBlock Text="{Binding ValtTillfalle.Lararnamn}"
+                               FontWeight="Bold"/>
+                </WrapPanel>
+
+                <ProgressBar IsIndeterminate="True"
+                             Height="3" Margin="0,0,0,8"
+                             Visibility="{Binding LaddarDeltagarlista, Converter={StaticResource BoolToVis}}"/>
+
+                <TextBlock Text="{Binding DeltagarlistaStatusMeddelande}"
+                           TextWrapping="Wrap" Margin="0,0,0,10">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#374151"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HarDeltagarlistaFel}" Value="True">
+                                    <Setter Property="Foreground" Value="#B42318"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <DataGrid ItemsSource="{Binding Deltagarlista}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserResizeColumns="True"
+                          MinColumnWidth="60"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          MinHeight="100" MaxHeight="180"
+                          Background="White"
+                          GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Deltagare"
+                                            Binding="{Binding Namn}" Width="200"/>
+                        <DataGridTextColumn Header="Födelsedatum"
+                                            Binding="{Binding Fodelsedatum, StringFormat={}{0:yyyy-MM-dd}}"
+                                            Width="130"/>
+                        <DataGridTextColumn Header="Kundnummer"
+                                            Binding="{Binding Kundnummer}" Width="120"/>
+                        <DataGridTextColumn Header="Kund"
+                                            Binding="{Binding KundNamn}" Width="200"/>
+                        <DataGridTextColumn Header="Bokningsnummer"
+                                            Binding="{Binding Bokningsnummer}" Width="150"/>
+                        <DataGridTextColumn Header="Status"
+                                            Binding="{Binding Status}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

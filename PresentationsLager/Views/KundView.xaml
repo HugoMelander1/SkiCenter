@@ -1,0 +1,484 @@
+﻿<UserControl x:Class="PresentationsLager.Views.KundView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Margin="20">
+
+    <UserControl.Resources>
+        <!-- Resursnyckel för BooleanToVisibilityConverter -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#17324D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#2A4D6C"/>
+                                <!-- Ljusare mörkblå  hover -->
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#0F2133"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="#CBD5E1"/>
+                                <Setter Property="Foreground" Value="#94A3B8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- 0: Rubrik -->
+                <RowDefinition Height="Auto"/>
+                <!-- 1: Formulär -->
+                <RowDefinition Height="Auto"/>
+                <!-- 2: Söksektion -->
+                <RowDefinition Height="Auto"/>
+                <!-- 3: Kundtabell -->
+                <RowDefinition Height="Auto"/>
+                <!-- 4: Kommentarer (PB-009) -->
+                <RowDefinition Height="Auto"/>
+                <!-- 5: Kundhistorik (PB-008) -->
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="{Binding FormularRubrik}"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="#17324D"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,15"/>
+
+            <!-- Formulär för registrering -->
+            <Border Grid.Row="1"
+                    Visibility="{Binding KanVisaKundformular, Converter={StaticResource BoolToVis}}"
+                    IsEnabled="{Binding KanHanteraKunder}"
+                    Background="White"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="20"
+                    Margin="0,0,0,15">
+                <StackPanel>
+
+                    <!-- Välj Typ -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,15"
+                                IsEnabled="{Binding NyKund}"
+                                Visibility="{Binding KanHanteraKunder, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Kundtyp:"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,15,0"/>
+                        <RadioButton Content="Privatkund"
+                                     IsChecked="{Binding IsPrivatkund}"
+                                     GroupName="Kundtyp"
+                                     Margin="0,0,15,0"/>
+                        <RadioButton Content="Företagskund"
+                                     IsChecked="{Binding IsForetagskund}"
+                                     GroupName="Kundtyp"/>
+                    </StackPanel>
+
+                    <!-- Privatkundfälten -->
+                    <WrapPanel Visibility="{Binding IsPrivatkund, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Förnamn *"/>
+                            <TextBox Text="{Binding Fornamn, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="150"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Efternamn *"/>
+                            <TextBox Text="{Binding Efternamn, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="150"
+                                     Padding="5"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Företagskundfälten -->
+                    <WrapPanel Visibility="{Binding IsForetagskund, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Företagsnamn *"/>
+                            <TextBox Text="{Binding Foretagsnamn, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="180"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Org.nummer *"/>
+                            <TextBox Text="{Binding OrgNr, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="120"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Kontaktperson"/>
+                            <TextBox Text="{Binding Kontaktperson, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="150"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Kreditgräns (kr)"/>
+                            <TextBox Text="{Binding Kreditgrans, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="100"
+                                     Padding="5"
+                                     IsEnabled="{Binding KanAngeForetagsvillkor}"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Rabatt (%)"/>
+                            <TextBox Text="{Binding RabattProcent, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="70"
+                                     Padding="5"
+                                     IsEnabled="{Binding KanAngeForetagsvillkor}"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Gemensamma fält -->
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Gatuadress"/>
+                            <TextBox Text="{Binding Adress, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="180"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Postnummer"/>
+                            <TextBox Text="{Binding Postnummer, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="80"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Ort"/>
+                            <TextBox Text="{Binding Ort, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="120"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="Telefon"/>
+                            <TextBox Text="{Binding Telefon, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="120"
+                                     Padding="5"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,15,10">
+                            <TextBlock Text="E-post *"/>
+                            <TextBox Text="{Binding Epost, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="180"
+                                     Padding="5"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Knappar -->
+                    <WrapPanel Margin="0,10,0,0" Visibility="{Binding KanHanteraKunder, Converter={StaticResource BoolToVis}}">
+                        <Button Content="{Binding SparaKnappText}"
+                                Command="{Binding SparaKundCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Width="140"
+                                Height="32"
+                                Margin="0,0,10,0"/>
+                        <Button Content="Ny kund"
+                                Command="{Binding RensaCommand}"
+                                Width="90"
+                                Height="32"/>
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding StatusMeddelande}"
+                               Foreground="#B42318"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"
+                               Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Söksektion -->
+            <WrapPanel Grid.Row="2" Margin="0,0,0,10">
+                <TextBlock Text="Sök i kundregistret:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,5"
+                           FontWeight="Bold"/>
+
+                <TextBox Text="{Binding Sökord, UpdateSourceTrigger=PropertyChanged}"
+                         Width="250"
+                         Height="28"
+                         Padding="3"
+                         Margin="0,0,10,5"
+                         ToolTip="Namn, kundnummer eller telefonnummer">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter"
+                                    Command="{Binding SökCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+
+                <Button Content="Sök"
+                        Command="{Binding SökCommand}"
+                        Width="70"
+                        Height="28"
+                        Margin="0,0,10,5"/>
+
+                <!-- PB-006: Öppnar kunden som är markerad i tabellen. -->
+                <Button Content="Öppna kund"
+                        Command="{Binding OppnaKundCommand}"
+                        Width="110"
+                        Height="28"
+                        Margin="0,0,0,5"/>
+            </WrapPanel>
+
+            <!-- Registrerade kunder -->
+            <DataGrid Grid.Row="3"
+                      ItemsSource="{Binding Kunder}"
+                      SelectedItem="{Binding SelectedKund, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      Background="White"
+                      MinHeight="180"
+                      MaxHeight="300"
+                      GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Kundnr"
+                                        Binding="{Binding Kundnummer}"
+                                        Width="80"/>
+                    <DataGridTextColumn Header="Typ"
+                                        Binding="{Binding Kundtyp}"
+                                        Width="90"/>
+                    <DataGridTextColumn Header="Namn / Företag"
+                                        Binding="{Binding NamnEllerForetagsnamn}"
+                                        Width="180"/>
+                    <DataGridTextColumn Header="Org.nr"
+                                        Binding="{Binding Organisationsnummer}"
+                                        Width="110"/>
+                    <DataGridTextColumn Header="E-post"
+                                        Binding="{Binding Epost}"
+                                        Width="160"/>
+                    <DataGridTextColumn Header="Telefon"
+                                        Binding="{Binding Telefonnummer}"
+                                        Width="110"/>
+                    <DataGridTextColumn Header="Kreditgräns"
+                                        Binding="{Binding Kreditgrans, StringFormat={}{0:N0} kr}"
+                                        Width="100"/>
+                    <DataGridTextColumn Header="Rabatt"
+                                        Binding="{Binding RabattProcent, StringFormat={}{0}%}"
+                                        Width="65"/>
+                    <DataGridTextColumn Header="Status"
+                                        Binding="{Binding Kundstatus}"
+                                        Width="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Kommentarssektion för vald kund PB-009-->
+            <Border Grid.Row="4"
+                    Background="White"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="15"
+                    Margin="0,15,0,0"
+                    IsEnabled="{Binding HarValtKund}">
+                <StackPanel>
+                    <TextBlock Text="Dokumentation &amp; Kommentarer på vald kund"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,8"/>
+
+                    <TextBox Text="{Binding ValdKundKommentar, UpdateSourceTrigger=PropertyChanged}"
+                             IsReadOnly="{Binding KunduppgifterSkrivskyddade}"
+                             Height="65"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             Padding="6"
+                             Margin="0,0,0,10"/>
+
+                    <Button Content="Spara kommentar"
+                            Command="{Binding SparaKommentarCommand}"
+                            Visibility="{Binding KanHanteraKunder, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Width="140"
+                            Height="30"
+                            HorizontalAlignment="Left"/>
+
+                    <TextBlock Text="{Binding KommentarStatusMeddelande}"
+                               Foreground="#166534"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- PB-008: Historik för kunden som är öppnad i formuläret. -->
+            <StackPanel Grid.Row="5"
+                        Margin="0,20,0,0"
+                        Visibility="{Binding RedigerarKund, Converter={StaticResource BoolToVis}}">
+
+                <WrapPanel Margin="0,0,0,10">
+                    <TextBlock Text="{Binding HistorikRubrik}"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               VerticalAlignment="Center"
+                               Margin="0,0,15,5"/>
+
+                    <Button Content="Uppdatera historik"
+                            Command="{Binding UppdateraHistorikCommand}"
+                            Padding="10,5"
+                            Margin="0,0,0,5"/>
+                </WrapPanel>
+
+                <TextBlock Text="{Binding HistorikStatusMeddelande}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"/>
+
+                <!-- Historikposterna är skrivskyddade. -->
+                <DataGrid ItemsSource="{Binding Historik}"
+                          SelectedItem="{Binding ValdHistorik, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserResizeColumns="True"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          HorizontalAlignment="Stretch"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          Background="White"
+                          MinHeight="120"
+                          MaxHeight="300"
+                          GridLinesVisibility="Horizontal">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Datum"
+                                            Binding="{Binding Datum, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                            Width="150"
+                                            MinWidth="60"
+                                            CanUserResize="True"/>
+
+                        <DataGridTextColumn Header="Till datum"
+                                            Binding="{Binding TillDatum, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                            Width="150"
+                                            MinWidth="60"
+                                            CanUserResize="True"/>
+
+                        <DataGridTextColumn Header="Typ"
+                                            Binding="{Binding Typ}"
+                                            Width="110"
+                                            MinWidth="60"
+                                            CanUserResize="True"/>
+
+                        <DataGridTextColumn Header="Bokningsnummer"
+                                            Binding="{Binding Bokningsnummer}"
+                                            Width="150"
+                                            MinWidth="60"
+                                            CanUserResize="True"/>
+
+                        <DataGridTextColumn Header="Status"
+                                            Binding="{Binding Status}"
+                                            Width="140"
+                                            MinWidth="60"
+                                            CanUserResize="True"/>
+
+                        <DataGridTextColumn Header="Beskrivning"
+                                            Binding="{Binding Beskrivning}"
+                                            Width="300"
+                                            MinWidth="60"
+                                            CanUserResize="True"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- PB-008: Detaljer öppnas när en historikpost markeras. -->
+                <StackPanel Margin="0,15,0,0"
+                            Visibility="{Binding HarValdHistorik, Converter={StaticResource BoolToVis}}">
+
+                    <TextBlock Text="Detaljer"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="#17324D"
+                               Margin="0,0,0,8"/>
+
+                    <WrapPanel Margin="0,0,0,8">
+                        <TextBlock Text="{Binding ValdHistorik.Typ}"
+                                   FontWeight="Bold"
+                                   Margin="0,0,15,5"/>
+                        <TextBlock Text="{Binding ValdHistorik.Bokningsnummer}"
+                                   Margin="0,0,15,5"/>
+                        <TextBlock Text="{Binding ValdHistorik.Status}"
+                                   Margin="0,0,0,5"/>
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding ValdHistorik.Beskrivning}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10"/>
+
+                    <!-- Bokningsraderna kan endast läsas. -->
+                    <DataGrid ItemsSource="{Binding ValdHistorik.Rader}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserResizeColumns="True"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              HorizontalAlignment="Stretch"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              Background="White"
+                              MinHeight="80"
+                              MaxHeight="240"
+                              GridLinesVisibility="Horizontal">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Beskrivning"
+                                                Binding="{Binding Beskrivning}"
+                                                Width="300"
+                                                MinWidth="60"
+                                                CanUserResize="True"/>
+
+                            <DataGridTextColumn Header="Antal"
+                                                Binding="{Binding Antal}"
+                                                Width="100"
+                                                MinWidth="60"
+                                                CanUserResize="True"/>
+
+                            <DataGridTextColumn Header="Belopp"
+                                                Binding="{Binding Belopp, StringFormat={}{0:N2} kr}"
+                                                Width="140"
+                                                MinWidth="60"
+                                                CanUserResize="True"/>
+
+                            <DataGridTextColumn Header="Status"
+                                                Binding="{Binding Status}"
+                                                Width="150"
+                                                MinWidth="60"
+                                                CanUserResize="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,122 @@
+﻿<UserControl x:Class="PresentationsLager.Views.BekraftelseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Margin="20"
+             IsEnabled="{Binding KanHanteraBekraftelser, FallbackValue=False}">
+
+    <UserControl.Resources>
+        <!-- Gemensam stil för knappar -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#17324D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#2A4D6C"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2563EB"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="White"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2563EB"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Rubrik & Verktygsfält -->
+            <RowDefinition Height="*"/>
+            <!-- Innehåll -->
+        </Grid.RowDefinitions>
+
+        <!-- Rubrik & Uppdatera-knapp -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,15">
+            <Button Content="Uppdatera lista" Command="{Binding LaddaBekraftelserCommand}" 
+                    Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Height="30" Width="130"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Utskickslogg &amp; Bekräftelser" FontSize="22" FontWeight="Bold" Foreground="#17324D"/>
+                <TextBlock Text="{Binding StatusMeddelande}" Foreground="#166534" FontWeight="SemiBold" VerticalAlignment="Center" Margin="20,0,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Layout med rader (Lista överst, Öppningsruta underst) -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="1*"/>
+                <!-- Överst: Lista över bekräftelser -->
+                <RowDefinition Height="15"/>
+                <!-- Avstånd mellan rutorna -->
+                <RowDefinition Height="1.8*"/>
+                <!-- Underst: Visning av valt meddelande -->
+            </Grid.RowDefinitions>
+
+            <!-- ÖVERST: Lista över bekräftelser -->
+            <Border Grid.Row="0" Background="White" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="10">
+                <DataGrid ItemsSource="{Binding Bekraftelser}"
+                          SelectedItem="{Binding ValdBekraftelse, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          Background="White"
+                          GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" Width="100"/>
+                        <DataGridTextColumn Header="Bokningsnr" Binding="{Binding Bokningsnummer}" Width="120"/>
+                        <DataGridTextColumn Header="Mottagare" Binding="{Binding KundEpost}" Width="*"/>
+                        <DataGridTextColumn Header="Skickat" Binding="{Binding SkickatDatum, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="160"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- UNDERST: Visning av valt meddelande -->
+            <Border Grid.Row="2" Background="White" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="15">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="{Binding ValdBekraftelse.Amne, FallbackValue='Markera en bekräftelse i listan ovan för att läsa meddelandet'}" 
+                                   FontSize="16" FontWeight="Bold" Foreground="#17324D" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <TextBlock Text="Mottagare: " FontWeight="SemiBold" Foreground="#4B5563"/>
+                            <TextBlock Text="{Binding ValdBekraftelse.KundEpost}" Foreground="#111827"/>
+                            <TextBlock Text="  |  Skickat: " FontWeight="SemiBold" Foreground="#4B5563" Margin="10,0,0,0"/>
+                            <TextBlock Text="{Binding ValdBekraftelse.SkickatDatum, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Foreground="#111827"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Separator Grid.Row="1" Margin="0,10,0,10" Background="#E5E7EB"/>
+
+                    <TextBox Grid.Row="2"
+                             Text="{Binding ValdBekraftelse.Meddelande}"
+                             IsReadOnly="True"
+                             BorderThickness="0"
+                             Background="#F8FAFC"
+                             Padding="10"
+                             FontFamily="Consolas, Courier New, Monospace"
+                             FontSize="12"
+                             VerticalScrollBarVisibility="Auto"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
